@@ -8,63 +8,35 @@ declare_id!("JAVuBXeBZqXNtS73azhBDAoYaaAFfo4gWXoZe2e7Jf8H");
 pub mod votingdapp {
     use super::*;
 
-    pub fn close(_ctx: Context<CloseVotingdapp>) -> Result<()> {
-        Ok(())
-    }
-
-    pub fn decrement(ctx: Context<Update>) -> Result<()> {
-        ctx.accounts.votingdapp.count = ctx.accounts.votingdapp.count.checked_sub(1).unwrap();
-        Ok(())
-    }
-
-    pub fn increment(ctx: Context<Update>) -> Result<()> {
-        ctx.accounts.votingdapp.count = ctx.accounts.votingdapp.count.checked_add(1).unwrap();
-        Ok(())
-    }
-
-    pub fn initialize(_ctx: Context<InitializeVotingdapp>) -> Result<()> {
-        Ok(())
-    }
-
-    pub fn set(ctx: Context<Update>, value: u8) -> Result<()> {
-        ctx.accounts.votingdapp.count = value.clone();
+    pub fn initialize(_ctx: Context<InitializePoll>) -> Result<()> {
         Ok(())
     }
 }
 
-#[derive(Accounts)]
-pub struct InitializeVotingdapp<'info> {
-    #[account(mut)]
-    pub payer: Signer<'info>,
 
+#[derive(Accounts)]
+#[instruction(poll_id: u64)]
+pub struct InitializePoll<'a> {
+    #[account(mut)]
+    pub signer: Signer<'a>,
     #[account(
-  init,
-  space = 8 + Votingdapp::INIT_SPACE,
-  payer = payer
+        init,
+        payer = signer,
+        space = 8 + 8 + 4 + 200 + 8 + 8 + 8, // Adjust space as needed
+        seeds = [poll_id.to_le_bytes().as_ref()],
+        bump
     )]
-    pub votingdapp: Account<'info, Votingdapp>,
-    pub system_program: Program<'info, System>,
-}
-#[derive(Accounts)]
-pub struct CloseVotingdapp<'info> {
-    #[account(mut)]
-    pub payer: Signer<'info>,
-
-    #[account(
-  mut,
-  close = payer, // close account and return lamports to payer
-    )]
-    pub votingdapp: Account<'info, Votingdapp>,
-}
-
-#[derive(Accounts)]
-pub struct Update<'info> {
-    #[account(mut)]
-    pub votingdapp: Account<'info, Votingdapp>,
+    pub poll: Account<'a, Poll>,
+    pub system_program: Program<'a, System>,
 }
 
 #[account]
 #[derive(InitSpace)]
-pub struct Votingdapp {
-    count: u8,
+pub struct Poll {
+    pub poll_id: u64,
+    #[max_len(200)]
+    pub description: String,
+    pub poll_start: i64,
+    pub poll_end: i64,
+    pub candidate_amount: u64
 }
