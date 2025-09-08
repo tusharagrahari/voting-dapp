@@ -48,7 +48,24 @@ export type Votingdapp = {
           "address": "11111111111111111111111111111111"
         }
       ],
-      "args": []
+      "args": [
+        {
+          "name": "pollId",
+          "type": "u64"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "pollStart",
+          "type": "i64"
+        },
+        {
+          "name": "pollEnd",
+          "type": "i64"
+        }
+      ]
     }
   ],
   "accounts": [
